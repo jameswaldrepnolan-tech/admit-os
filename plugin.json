@@ -1,0 +1,12 @@
+{
+  "name": "admit-os",
+  "displayName": "AdmitOS",
+  "description": "Voice-first college discovery and application autopilot. Ramble about what you want in a college, get matched with real-data best-fit schools, and walk through essays, scholarships, and applications with final-submit safety gates.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Start my AdmitOS setup from my voice ramble",
+    "Find my top best-fit colleges with real cost and admissions data",
+    "Prep my next college application and pause before final submit"
+  ]
+}

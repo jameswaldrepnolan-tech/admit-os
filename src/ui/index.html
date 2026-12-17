@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AdmitOS — Voice-First College Command Center</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">A</div>
+        <div>
+          <h1>AdmitOS</h1>
+          <p class="subtitle">Voice-first college discovery &amp; application autopilot</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="studentBadge" class="badge">New Student</span>
+        <button id="toggleModulesBtn" class="btn btn-ghost" type="button">Modules</button>
+      </div>
+    </header>
+
+    <aside id="modulesDrawer" class="drawer hidden" aria-label="Optional modules">
+      <div class="drawer-inner">
+        <div class="drawer-head">
+          <h2>Smart Modules</h2>
+          <p>Turned on automatically from your voice ramble, or toggle manually anytime.</p>
+        </div>
+        <div id="modulesGrid" class="modules-grid"></div>
+      </div>
+    </aside>
+
+    <nav id="tabBar" class="tabbar" aria-label="Primary sections"></nav>
+
+    <main class="container">
+      <!-- 1. VOICE INTAKE -->
+      <section id="panel-intake" class="panel">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="eyebrow">Step 1 · 2-Minute Brain Dump</span>
+            <h2>Ramble about what you want in a college.</h2>
+            <p>
+              Talk like you are explaining it to a friend. Mention your dream vibe, majors,
+              budget, sports, test scores, cities or countries, and anything you hate.
+              AdmitOS will extract your goals, match real schools, and walk you through every app.
+            </p>
+          </div>
+
+          <div class="recorder-controls">
+            <button id="recordBtn" class="btn btn-primary btn-lg" type="button">
+              <span class="rec-dot" aria-hidden="true"></span>
+              <span id="recordBtnLabel">Start Rambling</span>
+            </button>
+            <span id="recordTimer" class="timer">00:00</span>
+            <span id="speechSupportNote" class="hint"></span>
+          </div>
+
+          <div id="dropZone" class="dropzone" tabindex="0">
+            <input id="audioFileInput" type="file" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg" hidden />
+            <p><strong>Or drop a phone voice memo here</strong> (<code>.m4a</code>, <code>.mp3</code>, <code>.wav</code>, <code>.webm</code>) — or <button id="browseAudioBtn" class="link-btn" type="button">browse files</button></p>
+            <p id="uploadedAudioStatus" class="hint"></p>
+          </div>
+
+          <label class="field-label" for="rambleTranscript">Live Transcript / Notes</label>
+          <textarea
+            id="rambleTranscript"
+            class="textarea"
+            rows="7"
+            placeholder="Click 'Start Rambling' above, drop a voice memo, or type/paste your thoughts here..."
+          ></textarea>
+
+          <div class="hero-footer">
+            <button id="saveRambleBtn" class="btn btn-primary" type="button">
+              Save Ramble &amp; Copy Antigravity Kickoff
+            </button>
+            <span id="saveStatus" class="status-msg" role="status"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Your Extracted Goals</h3>
+          <div id="goalsList" class="goals-list"></div>
+        </div>
+      </section>
+
+      <!-- 2. BEST-FIT SCHOOLS -->
+      <section id="panel-schools" class="panel hidden">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3>Live College Scorecard Search</h3>
+              <p class="hint">Real U.S. Department of Education data (admit rate, avg net price, SAT, size).</p>
+            </div>
+          </div>
+          <form id="scorecardForm" class="search-row">
+            <input id="scQuery" class="input" type="text" placeholder="School name (e.g., Vanderbilt, Rhodes)" />
+            <input id="scState" class="input input-sm" type="text" maxlength="2" placeholder="State (FL)" />
+            <input id="scMaxPrice" class="input input-md" type="number" placeholder="Max Net Price ($)" />
+            <button class="btn btn-primary" type="submit">Search</button>
+          </form>
+          <div id="scorecardResults" class="search-results"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3>Your Best-Fit Pipeline</h3>
+            <span id="schoolCountBadge" class="badge">0 schools</span>
+          </div>
+          <div id="schoolsTableWrap" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 3. ESSAYS & STORIES -->
+      <section id="panel-essays" class="panel hidden">
+        <div class="card">
+          <h3>Instant Essay &amp; Voice Checker</h3>
+          <p class="hint">Checks exact word/char limits, em-dash bans, AI clichés, and story overlap.</p>
+          <div class="search-row">
+            <input id="auditWordLimit" class="input input-md" type="number" placeholder="Word limit (e.g., 650)" />
+            <input id="auditCharLimit" class="input input-md" type="number" placeholder="Char limit (optional)" />
+            <button id="runAuditBtn" class="btn btn-primary" type="button">Check Essay</button>
+          </div>
+          <textarea id="auditText" class="textarea" rows="8" placeholder="Paste your draft here to check limits and AI tells..."></textarea>
+          <div id="auditOutput" class="audit-output"></div>
+        </div>
+
+        <div class="card">
+          <h3>Tracked Essays</h3>
+          <div id="essaysList"></div>
+        </div>
+      </section>
+
+      <!-- 4. DEADLINES -->
+      <section id="panel-deadlines" class="panel hidden">
+        <div class="card">
+          <h3>Upcoming Deadlines (Next 30 Days)</h3>
+          <div id="deadlinesList"></div>
+        </div>
+      </section>
+
+      <!-- 5. CONDITIONAL MODULE PANELS -->
+      <section id="panel-athletics" class="panel hidden">
+        <div class="card">
+          <h3>Athletics &amp; Coach Outreach</h3>
+          <div id="athleticsContent"></div>
+        </div>
+      </section>
+
+      <section id="panel-scholarships" class="panel hidden">
+        <div class="card">
+          <h3>Scholarships</h3>
+          <div id="scholarshipsContent"></div>
+        </div>
+      </section>
+
+      <section id="panel-arts" class="panel hidden">
+        <div class="card">
+          <h3>Arts &amp; Portfolio Requirements</h3>
+          <div id="artsContent"></div>
+        </div>
+      </section>
+
+      <section id="panel-international" class="panel hidden">
+        <div class="card">
+          <h3>International Schools</h3>
+          <div id="internationalContent"></div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

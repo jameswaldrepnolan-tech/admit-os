@@ -1,0 +1,6 @@
+node_modules/
+.env
+data/private/
+CORE_MEMORY.md
+backups/
+.DS_Store
