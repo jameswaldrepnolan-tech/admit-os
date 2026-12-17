@@ -9,6 +9,7 @@ import { loadStore, saveStore, updateStore } from "../src/io/atomic-store.mjs";
 import { renderMemoryMarkdown, computeDeadlineAlerts } from "../src/core/render-memory.mjs";
 import { buildScorecardUrl, normalizeScorecardSchool, searchScorecard } from "../src/core/scorecard.mjs";
 import { auditEssayText, findStoryOverlaps } from "../src/core/essay-audit.mjs";
+import { applyKnownZeroFeeSchools, buildWaiverHuntPlan } from "../src/core/waiver-hunter.mjs";
 import { scanDirectoryForPii } from "../scripts/check-pii.mjs";
 
 test("createEmptyStore produces a valid v1 store", () => {
@@ -126,6 +127,52 @@ test("essay-audit catches word limits, em-dashes, AI tells, and story overlaps",
   ]);
   assert.equal(overlaps.length, 1);
   assert.equal(overlaps[0].schoolId, "vanderbilt");
+});
+
+test("waiver-hunter auto-marks known $0-fee schools, sorts hunt queue, and keeps email clean", () => {
+  const store = createEmptyStore();
+  store.student.name = "Jordan Lee";
+  store.student.highSchool = "Oakridge High School";
+  store.schools.push(
+    {
+      id: "tulane",
+      name: "Tulane University",
+      state: "LA",
+      deadlines: { app: "2027-01-15", merit: null, financialAid: null },
+      feeWaiver: { status: "unknown" },
+    },
+    {
+      id: "late-u",
+      name: "Late State University",
+      state: "FL",
+      deadlines: { app: "2027-02-01", merit: null, financialAid: null },
+      feeWaiver: { status: "unknown" },
+    },
+    {
+      id: "early-u",
+      name: "Early State University",
+      state: "GA",
+      deadlines: { app: "2027-01-05", merit: null, financialAid: null },
+      feeWaiver: { status: "unknown" },
+    }
+  );
+
+  const applied = applyKnownZeroFeeSchools(store, "2026-12-16");
+  assert.equal(applied.updatedCount, 1);
+  assert.equal(applied.updatedSchools[0].name, "Tulane University");
+  assert.equal(store.schools[0].feeWaiver.status, "free_for_all");
+
+  const plan = buildWaiverHuntPlan(store);
+  assert.equal(plan.stats.freeOrWaivedCount, 1);
+  assert.equal(plan.stats.needsHuntCount, 2);
+  assert.equal(plan.stats.estimatedFeesSaved, 65);
+  assert.equal(plan.huntQueue[0].name, "Early State University");
+  assert.equal(plan.huntQueue[1].name, "Late State University");
+  assert.doesNotMatch(plan.huntQueue[0].waiverRequestEmail.body, /—|--|\nBecause\b/);
+
+  const md = renderMemoryMarkdown(store, "2026-12-16");
+  assert.match(md, /App Fee Savings:/);
+  assert.match(md, /\$0 Free/);
 });
 
 test("PII scanner reports zero findings in admit-os source", async () => {

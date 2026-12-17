@@ -81,6 +81,18 @@ export const ScorecardMetricsSchema = z.object({
   url: z.string().default(""),
 });
 
+export const FeeWaiverSchema = z.object({
+  appFee: z.number().min(0).nullable().default(null),
+  status: z
+    .enum(["unknown", "free_for_all", "waiver_found", "requested", "no_waiver", "paid"])
+    .default("unknown"),
+  code: z.string().default(""),
+  method: z.string().default(""),
+  sourceUrl: z.string().default(""),
+  lastChecked: IsoDate.nullable().default(null),
+  notes: z.string().default(""),
+});
+
 export const SchoolSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -121,6 +133,7 @@ export const SchoolSchema = z.object({
     .nullable()
     .default(null),
   portfolioReq: z.string().nullable().default(null),
+  feeWaiver: FeeWaiverSchema.default({}),
   notes: z.string().default(""),
 });
 

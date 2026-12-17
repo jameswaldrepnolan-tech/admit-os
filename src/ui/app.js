@@ -161,9 +161,38 @@ function renderIntake() {
     : `<p class="hint">No goals extracted yet. Save your ramble and run <code>/admit-os</code> in Antigravity.</p>`;
 }
 
+function formatWaiverLabel(fw) {
+  const w = fw || {};
+  switch (w.status) {
+    case "free_for_all":
+      return "$0 Free";
+    case "waiver_found":
+      return w.code ? `Waiver: ${w.code}` : "Waiver Found";
+    case "requested":
+      return "Requested";
+    case "no_waiver":
+      return w.appFee ? `No Waiver ($${w.appFee})` : "No Waiver";
+    case "paid":
+      return w.appFee ? `Paid ($${w.appFee})` : "Paid";
+    default:
+      return "Hunt Waiver";
+  }
+}
+
 function renderSchools() {
   const schools = state.store.schools || [];
   $("schoolCountBadge").textContent = `${schools.length} school${schools.length === 1 ? "" : "s"}`;
+
+  const freeOrWaived = schools.filter(
+    (s) => s.tier !== "Archived" && (s.feeWaiver?.status === "free_for_all" || s.feeWaiver?.status === "waiver_found")
+  ).length;
+  const needsHunt = schools.filter(
+    (s) => s.tier !== "Archived" && (!s.feeWaiver || s.feeWaiver.status === "unknown")
+  ).length;
+  const estSaved = freeOrWaived * 65;
+  if ($("waiverStatsText")) {
+    $("waiverStatsText").textContent = `${freeOrWaived} free/waived (~$${estSaved} saved) · ${needsHunt} school(s) need waiver hunting`;
+  }
 
   if (!schools.length) {
     $("schoolsTableWrap").innerHTML = `<p class="hint">Search above to add schools, or let <code>/admit-os</code> build your best-fit list from your voice ramble.</p>`;
@@ -180,6 +209,7 @@ function renderSchools() {
         <td>${esc(s.decisionPlan)}</td>
         <td>${fmtPct(s.scorecard?.admitRate)}</td>
         <td>${fmtMoney(s.scorecard?.avgNetPrice)}</td>
+        <td><span class="badge">${esc(formatWaiverLabel(s.feeWaiver))}</span></td>
         <td><strong>${s.fitScore}/100</strong></td>
         <td>
           <select class="input status-select" data-school-id="${esc(s.id)}">
@@ -202,6 +232,7 @@ function renderSchools() {
           <th>Plan</th>
           <th>Admit Rate</th>
           <th>Avg Net Price</th>
+          <th>Fee Waiver</th>
           <th>Fit</th>
           <th>Status</th>
         </tr>
@@ -522,6 +553,29 @@ function initEvents() {
   $("saveRambleBtn").addEventListener("click", saveRamble);
   $("scorecardForm").addEventListener("submit", runScorecardSearch);
   $("runAuditBtn").addEventListener("click", runEssayAudit);
+
+  $("autoFreeWaiversBtn").addEventListener("click", async () => {
+    const res = await fetch("/api/waivers/apply-known", { method: "POST" });
+    const data = await res.json();
+    if (res.ok) {
+      state.store = data.store;
+      renderAll();
+      $("waiverActionStatus").textContent = data.updatedCount
+        ? `Marked ${data.updatedCount} official $0-fee school(s): ${data.updatedSchools.map((s) => s.name).join(", ")}`
+        : "No new Tier-1 $0-fee matches found; use the Tireless Waiver Hunt prompt for Tier 2 & 3.";
+    }
+  });
+
+  $("copyWaiverHuntBtn").addEventListener("click", async () => {
+    const prompt =
+      "Run the AdmitOS tireless application fee waiver hunt (`npm run hunt-waivers -- --apply-known --json`), search official .edu admissions pages for fee waivers/info-session codes on all remaining unknown schools by earliest deadline, draft polite waiver-request emails for any without public codes (pausing before sending), and update data/private/store.json.";
+    try {
+      await navigator.clipboard.writeText(prompt);
+      $("waiverActionStatus").textContent = "Tireless Waiver Hunt prompt copied! Paste it into Antigravity.";
+    } catch {
+      $("waiverActionStatus").textContent = "Run: npm run hunt-waivers -- --apply-known in Antigravity.";
+    }
+  });
 
   const dropZone = $("dropZone");
   const fileInput = $("audioFileInput");

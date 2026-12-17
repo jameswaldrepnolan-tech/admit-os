@@ -12,6 +12,7 @@ import {
 import { computeDeadlineAlerts } from "../core/render-memory.mjs";
 import { searchScorecard } from "../core/scorecard.mjs";
 import { auditEssayText, findStoryOverlaps } from "../core/essay-audit.mjs";
+import { applyKnownZeroFeeSchools, buildWaiverHuntPlan } from "../core/waiver-hunter.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const UI_DIR = path.resolve(__dirname, "../ui");
@@ -125,6 +126,28 @@ export function createAppServer(options = {}) {
           limit: Number(limit),
         });
         return sendJson(res, 200, data);
+      }
+
+      if (pathname === "/api/waivers/hunt" && req.method === "GET") {
+        const store = await loadStore(storePath, memoryPath);
+        return sendJson(res, 200, buildWaiverHuntPlan(store));
+      }
+
+      if (pathname === "/api/waivers/apply-known" && req.method === "POST") {
+        let applied = { updatedCount: 0, updatedSchools: [] };
+        const updatedStore = await updateStore(
+          (draft) => {
+            applied = applyKnownZeroFeeSchools(draft);
+            return draft;
+          },
+          storePath,
+          memoryPath
+        );
+        return sendJson(res, 200, {
+          ...applied,
+          store: updatedStore,
+          plan: buildWaiverHuntPlan(updatedStore),
+        });
       }
 
       if (pathname === "/api/essay/audit" && req.method === "POST") {

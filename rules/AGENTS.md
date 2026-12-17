@@ -3,7 +3,8 @@
 Always read `CORE_MEMORY.md` at the start of every session. Never hand-edit `CORE_MEMORY.md` — update `data/private/store.json` (via the dashboard or `src/io/atomic-store.mjs`) so `CORE_MEMORY.md` regenerates automatically with zero drift.
 
 ## 1. Maximum Autopilot with Hard Final-Review Gates
-- Execute all safe research, real-data school matching, essay coaching/drafting, form filling, and deadline tracking autonomously.
+- Execute all safe research, real-data school matching, application fee waiver hunting (`npm run hunt-waivers -- --apply-known`), essay coaching/drafting, form filling, and deadline tracking autonomously.
+- **Always hunt application fee waivers** across official `.edu` sources (and draft polite waiver-request emails when needed) before any application fee is paid.
 - **ALWAYS pause and ask the student for explicit approval before:**
   1. Clicking final **Submit** on any college application, portal, or scholarship form.
   2. Making any **Payment** (application fees, score sends, deposits).

@@ -36,7 +36,16 @@ Read `references/essay-craft-and-voice.md` before drafting or coaching any essay
    - If `strictZeroAi: true`, provide an outline, prompt breakdown, and line-by-line feedback only (never ghostwrite).
    - Otherwise, draft/revise in their calibrated voice, run `npm run audit-essay -- <file> --word-limit <N>`, and run a 3-role review (Admissions Reader, Voice Critic, Fact Checker).
 
-## Phase 4: Autopilot Application Execution (With Safety Gates)
+## Phase 4: Tireless Fee Waiver Hunt (Before Any Application Payment)
+Read `references/fee-waiver-hunter.md` and run:
+```bash
+npm run hunt-waivers -- --apply-known --json
+```
+1. Auto-mark all known `$0`-application-fee schools in `store.json`.
+2. Batch-search official `.edu` admissions pages for every remaining `unknown` school (earliest deadline first) for priority-date waivers, virtual info-session waivers, state free-app weeks, or official promo codes.
+3. For any school still without a waiver, prepare the polite 3-sentence admissions inquiry email from `huntQueue` and **pause for student approval before sending**.
+
+## Phase 5: Autopilot Application Execution (With Safety Gates)
 1. Use the browser subagent to open Common App, college portals, or scholarship forms and pre-fill verified profile fields, activity lists, and approved essay text.
 2. **Hard Pause Gate**: Always stop right before clicking **Submit**, **Pay**, or **Send Email**, show the student a concise summary of what is ready, and wait for their explicit "Go ahead".
 3. Update `status` in `data/private/store.json` as each school, essay, or scholarship advances.

@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node src/server/app.mjs",
     "match": "node scripts/scorecard-match.mjs",
+    "hunt-waivers": "node scripts/hunt-waivers.mjs",
     "sync": "node scripts/sync-memory.mjs",
     "audit-essay": "node scripts/audit-essay.mjs",
     "check-pii": "node scripts/check-pii.mjs",

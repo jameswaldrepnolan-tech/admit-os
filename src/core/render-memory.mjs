@@ -1,6 +1,7 @@
 /**
  * Deterministically renders CORE_MEMORY.md from validated store.json data.
  */
+import { buildWaiverHuntPlan, formatWaiverBadge } from "./waiver-hunter.mjs";
 
 export function getLocalTodayIso(now = new Date()) {
   const y = now.getFullYear();
@@ -148,14 +149,20 @@ export function renderMemoryMarkdown(store, todayIso = getLocalTodayIso()) {
   if (activeSchools.length === 0) {
     lines.push("- No schools added yet. Run `npm run match` or use the Dashboard Search.");
   } else {
-    lines.push("| School | Tier | Plan | Status | App Deadline | Avg Net Price | Fit Score |");
-    lines.push("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |");
+    const waiverPlan = buildWaiverHuntPlan(store);
+    lines.push(
+      `- **App Fee Savings:** ~$${waiverPlan.stats.estimatedFeesSaved.toLocaleString("en-US")} saved (${waiverPlan.stats.freeOrWaivedCount}/${waiverPlan.stats.totalSchools} free or waived) · ${waiverPlan.stats.needsHuntCount} school(s) still need waiver hunting`
+    );
+    lines.push("");
+    lines.push("| School | Tier | Plan | Status | App Deadline | Avg Net Price | Fee Waiver | Fit Score |");
+    lines.push("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |");
     const sorted = [...activeSchools].sort((a, b) => (b.fitScore || 0) - (a.fitScore || 0));
     for (const s of sorted) {
       const net = fmtMoney(s.scorecard?.avgNetPrice);
       const loc = s.state ? `${s.state}, ${s.country}` : s.country;
+      const waiver = formatWaiverBadge(s.feeWaiver);
       lines.push(
-        `| ${s.name} (${loc}) | ${s.tier} | ${s.decisionPlan} | ${s.status} | ${s.deadlines?.app || "TBD"} | ${net} | ${s.fitScore}/100 |`
+        `| ${s.name} (${loc}) | ${s.tier} | ${s.decisionPlan} | ${s.status} | ${s.deadlines?.app || "TBD"} | ${net} | ${waiver} | ${s.fitScore}/100 |`
       );
     }
   }

@@ -28,6 +28,7 @@ Install this folder as an Antigravity plugin (`~/.gemini/config/plugins/admit-os
 - **Smart Auto-Modules**: Automatically activates only what you need (`Athletics`, `Merit Scholarships`, `Need-Based Aid`, `Arts Portfolio`, `International`, `External Scholarships`).
 - **Real College Scorecard Search (`npm run match`)**: Works out of the box with `DEMO_KEY` (or set a free key from `api.data.gov` in `.env`).
 - **Essay & Voice Checker (`npm run audit-essay`)**: Checks exact word/char limits, bans em-dashes and AI clichés, and catches story overlap across essays for the same school.
+- **Tireless Fee Waiver Hunter (`npm run hunt-waivers`)**: Instantly flags known `$0`-fee colleges, prioritizes remaining schools by deadline, and preps official `.edu` waiver searches and admissions outreach.
 - **Privacy First (`npm run check-pii`)**: All personal data stays local in `data/private/` (gitignored).
 
 ---
@@ -36,6 +37,7 @@ Install this folder as an Antigravity plugin (`~/.gemini/config/plugins/admit-os
 ```bash
 npm start                                    # Launch local Voice Studio & Dashboard
 npm run match -- --state FL --max-net-price 20000  # Query U.S. College Scorecard
+npm run hunt-waivers -- --apply-known        # Auto-mark $0-fee schools & build waiver hunt queue
 npm run audit-essay -- draft.txt --word-limit 650  # Check essay limits & AI tells
 npm run sync                                 # Regenerate CORE_MEMORY.md
 npm run check                                # Run all tests + PII safety check
