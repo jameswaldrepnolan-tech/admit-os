@@ -8,7 +8,7 @@ import { StoreSchema, createEmptyStore } from "../src/schema/store.schema.mjs";
 import { loadStore, saveStore, updateStore } from "../src/io/atomic-store.mjs";
 import { renderMemoryMarkdown, computeDeadlineAlerts } from "../src/core/render-memory.mjs";
 import { buildScorecardUrl, normalizeScorecardSchool, searchScorecard } from "../src/core/scorecard.mjs";
-import { auditEssayText, findStoryOverlaps } from "../src/core/essay-audit.mjs";
+import { auditEssayText, buildCowenCritiquePrompt, findStoryOverlaps, KNOWN_AI_POLICIES, lookupAiPolicy } from "../src/core/essay-audit.mjs";
 import { applyKnownZeroFeeSchools, buildWaiverHuntPlan } from "../src/core/waiver-hunter.mjs";
 import { scanDirectoryForPii } from "../scripts/check-pii.mjs";
 
@@ -178,4 +178,32 @@ test("waiver-hunter auto-marks known $0-fee schools, sorts hunt queue, and keeps
 test("PII scanner reports zero findings in admit-os source", async () => {
   const findings = await scanDirectoryForPii(".");
   assert.deepEqual(findings, []);
+});
+
+test("KNOWN_AI_POLICIES covers verified .edu admissions tiers and schema defaults", () => {
+  for (const key of ["brown", "caltech", "yale", "georgia tech", "princeton", "uc"]) {
+    assert.ok(KNOWN_AI_POLICIES[key], `missing policy for ${key}`);
+    assert.match(KNOWN_AI_POLICIES[key].url, /\.edu/);
+  }
+  assert.equal(lookupAiPolicy("Brown University").tier, "L4_strict_zero_ai");
+  const parsed = StoreSchema.parse({
+    schools: [{ id: "brown", name: "Brown University", aiPolicyTier: "L4_strict_zero_ai" }],
+  });
+  const md = renderMemoryMarkdown(parsed, "2026-12-27");
+  assert.match(md, /\| AI Policy \|/);
+  assert.match(md, /L4_strict_zero_ai/);
+});
+
+test("Pinker nominalization density check flags heavy -sion/-tion/-ment prose", () => {
+  const heavy =
+    "The implementation of communication transformation and collaboration organization created determination realization and dedication motivation across every institution situation foundation administration exploration representation presentation celebration contribution expectation participation examination clarification verification qualification in the modern development environment where management evaluation and coordination improvement remain our central priority for leadership advancement.";
+  const report = auditEssayText(heavy);
+  assert.ok(report.issues.some((i) => i.code === "PINKER_NOMINALIZATION_DENSITY"));
+});
+
+test("buildCowenCritiquePrompt enforces zero-rewrite diagnostic rules", () => {
+  const prompt = buildCowenCritiquePrompt("I built a weather station in my garage.", "Brown");
+  assert.match(prompt, /ZERO-REWRITE DIAGNOSTIC CRITIQUE/);
+  assert.match(prompt, /L4_strict_zero_ai/);
+  assert.match(prompt, /weather station/);
 });
