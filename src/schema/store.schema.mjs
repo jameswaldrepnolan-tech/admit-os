@@ -134,6 +134,17 @@ export const SchoolSchema = z.object({
     .default(null),
   portfolioReq: z.string().nullable().default(null),
   feeWaiver: FeeWaiverSchema.default({}),
+  aiPolicyTier: z
+    .enum([
+      "unknown",
+      "L1_brainstorm_only",
+      "L2_grammar_only",
+      "L3_disclosure_required",
+      "L4_strict_zero_ai",
+    ])
+    .default("unknown"),
+  aiPolicyUrl: z.string().default(""),
+  aiProvenanceNote: z.string().default(""),
   notes: z.string().default(""),
 });
 

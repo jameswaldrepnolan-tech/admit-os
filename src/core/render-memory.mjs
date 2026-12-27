@@ -154,15 +154,16 @@ export function renderMemoryMarkdown(store, todayIso = getLocalTodayIso()) {
       `- **App Fee Savings:** ~$${waiverPlan.stats.estimatedFeesSaved.toLocaleString("en-US")} saved (${waiverPlan.stats.freeOrWaivedCount}/${waiverPlan.stats.totalSchools} free or waived) · ${waiverPlan.stats.needsHuntCount} school(s) still need waiver hunting`
     );
     lines.push("");
-    lines.push("| School | Tier | Plan | Status | App Deadline | Avg Net Price | Fee Waiver | Fit Score |");
-    lines.push("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |");
+    lines.push("| School | Tier | Plan | Status | App Deadline | Avg Net Price | Fee Waiver | AI Policy | Fit Score |");
+    lines.push("| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |");
     const sorted = [...activeSchools].sort((a, b) => (b.fitScore || 0) - (a.fitScore || 0));
     for (const s of sorted) {
       const net = fmtMoney(s.scorecard?.avgNetPrice);
       const loc = s.state ? `${s.state}, ${s.country}` : s.country;
       const waiver = formatWaiverBadge(s.feeWaiver);
+      const aiPolicy = s.aiPolicyTier && s.aiPolicyTier !== "unknown" ? s.aiPolicyTier : "unknown";
       lines.push(
-        `| ${s.name} (${loc}) | ${s.tier} | ${s.decisionPlan} | ${s.status} | ${s.deadlines?.app || "TBD"} | ${net} | ${waiver} | ${s.fitScore}/100 |`
+        `| ${s.name} (${loc}) | ${s.tier} | ${s.decisionPlan} | ${s.status} | ${s.deadlines?.app || "TBD"} | ${net} | ${waiver} | ${aiPolicy} | ${s.fitScore}/100 |`
       );
     }
   }
