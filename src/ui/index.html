@@ -58,7 +58,8 @@
 
           <div id="dropZone" class="dropzone" tabindex="0">
             <input id="audioFileInput" type="file" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg" hidden />
-            <p><strong>Or drop a phone voice memo here</strong> (<code>.m4a</code>, <code>.mp3</code>, <code>.wav</code>, <code>.webm</code>) — or <button id="browseAudioBtn" class="link-btn" type="button">browse files</button></p>
+            <p><strong>Or drop a phone voice memo here</strong> (<code>.m4a</code>, <code>.mp3</code>, <code>.wav</code>, <code>.webm</code>) or <button id="browseAudioBtn" class="link-btn" type="button">browse files</button></p>
+            <p class="hint">Live mic dictation uses browser SpeechRecognition (Chrome/Edge). Uploaded audio files are saved to your local intake folder (<code>data/private/intake/</code>) for review and are not auto-transcribed yet.</p>
             <p id="uploadedAudioStatus" class="hint"></p>
           </div>
 
@@ -67,7 +68,7 @@
             id="rambleTranscript"
             class="textarea"
             rows="7"
-            placeholder="Click 'Start Rambling' above, drop a voice memo, or type/paste your thoughts here..."
+            placeholder="Click 'Start Rambling' for live browser dictation (Chrome/Edge), drop a voice memo to save it for review, or type/paste your thoughts here..."
           ></textarea>
 
           <div class="hero-footer">

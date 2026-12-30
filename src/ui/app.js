@@ -148,7 +148,7 @@ function renderIntake() {
 
   if (student.rambleAudioFiles?.length) {
     const latest = student.rambleAudioFiles[student.rambleAudioFiles.length - 1];
-    $("uploadedAudioStatus").textContent = `Saved audio (${student.rambleAudioFiles.length}): ${latest}`;
+    $("uploadedAudioStatus").textContent = `Saved audio (${student.rambleAudioFiles.length}): ${latest} (in data/private/intake/ for review, not auto-transcribed yet)`;
   }
 
   $("goalsList").innerHTML = goals.length
@@ -346,7 +346,9 @@ async function toggleRecording() {
     clearInterval(state.timerInterval);
     try {
       state.recognition?.stop();
-    } catch {}
+    } catch (err) {
+      console.warn("[admit-os] Speech recognition stop failed:", err?.message || err);
+    }
     if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
       state.mediaRecorder.stop();
     }
@@ -365,7 +367,7 @@ async function toggleRecording() {
       if (state.recordedChunks.length > 0) {
         const blob = new Blob(state.recordedChunks, { type: mr.mimeType || "audio/webm" });
         state.pendingAudioFile = new File([blob], "live-ramble.webm", { type: blob.type });
-        $("uploadedAudioStatus").textContent = `Recorded ${Math.round(blob.size / 1024)} KB audio — click Save below to store.`;
+        $("uploadedAudioStatus").textContent = `Recorded ${Math.round(blob.size / 1024)} KB audio. Click Save below to store it in your intake folder for review (live text uses browser SpeechRecognition only).`;
       }
     };
     mr.start();
@@ -543,7 +545,9 @@ async function runEssayAudit() {
 
 function initEvents() {
   if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) {
-    $("speechSupportNote").textContent = "Live speech-to-text works best in Chrome/Edge; audio still records in all browsers.";
+    $("speechSupportNote").textContent = "Live mic dictation uses browser SpeechRecognition (Chrome/Edge). Audio still records and saves to your intake folder for review (not auto-transcribed yet).";
+  } else {
+    $("speechSupportNote").textContent = "Live mic dictation uses browser SpeechRecognition (Chrome/Edge).";
   }
 
   $("toggleModulesBtn").addEventListener("click", () => {
@@ -583,7 +587,7 @@ function initEvents() {
   fileInput.addEventListener("change", () => {
     if (fileInput.files?.[0]) {
       state.pendingAudioFile = fileInput.files[0];
-      $("uploadedAudioStatus").textContent = `Ready to save: ${fileInput.files[0].name}`;
+      $("uploadedAudioStatus").textContent = `Ready to save to intake folder for review (not auto-transcribed yet): ${fileInput.files[0].name}`;
     }
   });
   dropZone.addEventListener("dragover", (e) => {
@@ -597,7 +601,7 @@ function initEvents() {
     const file = e.dataTransfer?.files?.[0];
     if (file) {
       state.pendingAudioFile = file;
-      $("uploadedAudioStatus").textContent = `Ready to save: ${file.name}`;
+      $("uploadedAudioStatus").textContent = `Ready to save to intake folder for review (not auto-transcribed yet): ${file.name}`;
     }
   });
 }

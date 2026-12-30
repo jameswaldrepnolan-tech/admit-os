@@ -53,7 +53,6 @@ export const KNOWN_ZERO_FEE_SCHOOLS = new Map([
   ["xavier university", { fee: 0, note: "Official $0 application fee" }],
   ["creighton university", { fee: 0, note: "Official $0 application fee" }],
   ["butler university", { fee: 0, note: "Official $0 application fee" }],
-  ["lehigh university", { fee: 0, note: "Official $0 application fee for applicants via Coalition/need or check current cycle" }],
   ["drake university", { fee: 0, note: "Official $0 application fee" }],
   ["trinity university", { fee: 0, note: "Official $0 application fee" }],
   ["austin college", { fee: 0, note: "Official $0 application fee" }],

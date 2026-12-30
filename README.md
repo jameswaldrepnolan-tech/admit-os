@@ -15,7 +15,7 @@ Ramble for two minutes about what you actually want in a college, and AdmitOS ex
    npm start
    ```
 2. Open `http://127.0.0.1:3456` in your browser.
-3. Click **Start Rambling** (or drop a voice memo from your phone) and talk about what you want: majors, budget, campus vibe, sports, arts, or international schools.
+3. Click **Start Rambling** (live mic dictation uses browser SpeechRecognition in Chrome/Edge) or drop a phone voice memo (saved to `data/private/intake/` for review, not auto-transcribed yet), and talk about what you want: majors, budget, campus vibe, sports, arts, or international schools.
 4. Click **Save Ramble & Copy Antigravity Kickoff**, then open this folder in **Antigravity** and paste the prompt (or run `/admit-os`).
 
 ### Option B: Antigravity Plugin
@@ -24,7 +24,7 @@ Install this folder as an Antigravity plugin (`~/.gemini/config/plugins/admit-os
 ---
 
 ## What's Inside
-- **Voice Ramble Studio (`src/ui/`)**: 1-click browser mic + live speech-to-text + audio file drop-in.
+- **Voice Ramble Studio (`src/ui/`)**: 1-click browser mic with live SpeechRecognition dictation (Chrome/Edge) + audio file uploads saved to `data/private/intake/` for review (not auto-transcribed yet).
 - **Smart Auto-Modules**: Automatically activates only what you need (`Athletics`, `Merit Scholarships`, `Need-Based Aid`, `Arts Portfolio`, `International`, `External Scholarships`).
 - **Real College Scorecard Search (`npm run match`)**: Works out of the box with `DEMO_KEY` (or set a free key from `api.data.gov` in `.env`).
 - **Essay & Voice Checker (`npm run audit-essay`)**: Checks exact word/char limits, bans em-dashes and AI clichés, and catches story overlap across essays for the same school.
