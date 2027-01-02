@@ -1,6 +1,14 @@
 node_modules/
 .env
 data/private/
+data/marketing/*.json
+data/marketing/*.md
+!data/marketing/content-manifest.json
+!data/marketing/community-pain-seed.json
 CORE_MEMORY.md
 backups/
+logs/
+ads/ready-to-post/*.mp4
+__pycache__/
+*.pyc
 .DS_Store

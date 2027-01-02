@@ -12,7 +12,13 @@
     "audit-essay": "node scripts/audit-essay.mjs",
     "check-pii": "node scripts/check-pii.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "npm test && npm run check-pii"
+    "check": "npm test && npm run check-pii",
+    "marketing:site": "node marketing/publish-site.mjs",
+    "marketing:scout": "node marketing/community-scout.mjs",
+    "marketing:creators": "python marketing/creator_finder.py",
+    "marketing:videos": "node marketing/produce-teardowns.mjs --limit 1",
+    "marketing:autopilot": "node marketing/autopilot.mjs --dry-run",
+    "marketing:verify": "node marketing/verify-marketing-team.mjs"
   },
   "dependencies": {
     "zod": "^3.24.2"

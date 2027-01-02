@@ -51,9 +51,12 @@ export async function scanDirectoryForPii(rootDir = ".") {
   return findings;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+import { fileURLToPath } from "node:url";
+
+const SCRIPT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMain) {
-  const findings = await scanDirectoryForPii(".");
+  const findings = await scanDirectoryForPii(SCRIPT_ROOT);
   if (findings.length > 0) {
     console.error("PII / Secret check FAILED:");
     for (const f of findings) {

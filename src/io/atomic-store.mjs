@@ -58,14 +58,16 @@ export async function atomicWriteText(targetPath, content) {
     if (fh) {
       try {
         await fh.close();
-      } catch {
-        // Ignore close error
+      } catch (closeErr) {
+        console.warn("[atomic-store] Failed to close temp file handle:", closeErr?.message || closeErr);
       }
     }
     try {
       await fs.unlink(tmpPath);
-    } catch {
-      // Ignore cleanup error
+    } catch (cleanupErr) {
+      if (cleanupErr?.code !== "ENOENT") {
+        console.warn("[atomic-store] Failed to remove temp file:", cleanupErr?.message || cleanupErr);
+      }
     }
     throw err;
   }

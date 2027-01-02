@@ -1,0 +1,156 @@
+name: AdmitOS 24/7 Marketing Autopilot
+
+on:
+  schedule:
+    - cron: '23 13,20 * * *'
+  workflow_dispatch:
+    inputs:
+      discover:
+        description: 'Run YouTube admissions creator discovery (yt-dlp)'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: admitos-marketing-autopilot
+  cancel-in-progress: false
+
+jobs:
+  marketing_loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout AdmitOS
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          pip install --quiet yt-dlp
+
+      - name: Run Tests, PII Check, SEO Hub Build, Scout, Discovery & Coordinator
+        id: run_loop
+        env:
+          ADMITOS_GMAIL_ACCOUNT: ${{ secrets.ADMITOS_GMAIL_ACCOUNT }}
+          GMAIL_APP_PASSWORD_ADMITOS: ${{ secrets.GMAIL_APP_PASSWORD_ADMITOS }}
+          DISCOVER_FLAG: ${{ github.event.inputs.discover }}
+        run: |
+          if npm run check > /tmp/check.log 2>&1; then
+            echo "AdmitOS tests & PII check: OK"
+          else
+            rc=$?
+            echo "FAIL_STAGE=npm-check" >> "$GITHUB_ENV"
+            cat /tmp/check.log
+            exit $rc
+          fi
+
+          if node marketing/autopilot.mjs --preflight > /tmp/preflight.log 2>&1; then
+            echo "AdmitOS marketing preflight: OK"
+          else
+            rc=$?
+            echo "FAIL_STAGE=preflight" >> "$GITHUB_ENV"
+            cat /tmp/preflight.log
+            exit $rc
+          fi
+
+          DISCOVER_OPT="--discover"
+          if [ "${DISCOVER_FLAG}" = "false" ]; then
+            DISCOVER_OPT=""
+          fi
+
+          RUN_MODE="--dry-run"
+          if [ -n "${ADMITOS_GMAIL_ACCOUNT:-}" ] && [ -n "${GMAIL_APP_PASSWORD_ADMITOS:-}" ] && [ "${{ vars.ADMITOS_LIVE_EMAIL }}" = "true" ]; then
+            RUN_MODE="--send-live --confirm-live"
+          fi
+
+          if node marketing/autopilot.mjs ${RUN_MODE} ${DISCOVER_OPT} > /tmp/autopilot.log 2>&1; then
+            echo "AdmitOS autopilot (${RUN_MODE}): OK"
+          else
+            rc=$?
+            echo "FAIL_STAGE=autopilot" >> "$GITHUB_ENV"
+            cat /tmp/autopilot.log
+            exit $rc
+          fi
+
+          if node marketing/followup-engine.mjs ${RUN_MODE} > /tmp/followup.log 2>&1; then
+            echo "AdmitOS follow-up engine: OK"
+          else
+            rc=$?
+            echo "FAIL_STAGE=followup" >> "$GITHUB_ENV"
+            cat /tmp/followup.log
+            exit $rc
+          fi
+
+          if node marketing/coordinator.mjs > /tmp/coordinator.log 2>&1; then
+            echo "AdmitOS coordinator: OK"
+          else
+            rc=$?
+            echo "FAIL_STAGE=coordinator" >> "$GITHUB_ENV"
+            cat /tmp/coordinator.log
+            exit $rc
+          fi
+
+      - name: Upload Private Runtime Marketing Artifacts
+        if: always() && steps.run_loop.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: admitos-marketing-queues
+          path: data/marketing/
+          retention-days: 14
+
+      - name: Sync Updated Public SEO Hub & Content Manifest
+        if: steps.run_loop.outcome == 'success'
+        run: |
+          git config user.name "AdmitOS Cloud Runner"
+          git config user.email "admitos-runner@example.com"
+          git add docs/ data/marketing/content-manifest.json data/marketing/community-pain-seed.json > /dev/null 2>&1 || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(marketing): refresh AdmitOS SEO hub & queues [skip ci]"
+            git pull --rebase --autostash origin main || true
+            git push
+          else
+            echo "No marketing state changes to commit."
+          fi
+
+      - name: Silent Deduped Auto-Fix Issue on Failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAIL_STAGE: ${{ env.FAIL_STAGE }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const stage = process.env.FAIL_STAGE || "pipeline";
+            const repo = process.env.GITHUB_REPOSITORY;
+            const title = `[Auto-Fix] AdmitOS marketing loop failed at ${stage}`;
+            (async () => {
+              const res = await fetch(`https://api.github.com/repos/${repo}/issues?state=open&per_page=30`, {
+                headers: { Authorization: `Bearer ${process.env.GH_TOKEN}`, Accept: "application/vnd.github+json" }
+              });
+              const issues = res.ok ? await res.json() : [];
+              if (issues.some(i => i.title && i.title.includes(stage))) {
+                console.log("Deduped existing open issue for", stage);
+                return;
+              }
+              await fetch(`https://api.github.com/repos/${repo}/issues`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${process.env.GH_TOKEN}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+                body: JSON.stringify({ title, body: `AdmitOS 24/7 marketing workflow failed at \`${stage}\`.\n\nRun: ${process.env.RUN_URL}` })
+              });
+            })();
+          '

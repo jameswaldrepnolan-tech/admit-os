@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jameswaldrepnolan-tech.github.io/admit-os/sitemap.xml

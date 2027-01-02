@@ -1,0 +1,35 @@
+name: Verify AdmitOS
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Secret & Brand Isolation Check
+        run: |
+          if git diff origin/main...HEAD | grep -E "(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,})"; then
+            echo "BLOCKED: Potential secret detected in PR diff!"
+            exit 1
+          fi
+
+      - name: Run Full Tests & PII Scan
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run check
